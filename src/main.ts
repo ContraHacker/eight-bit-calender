@@ -4,11 +4,24 @@ const now = new Date();
 
 let year = now.getFullYear();
 
+const pagination = `
+  <nav class="pagination">
+    <button class="previous">&lt; Previous</button>
+    <button class="next">Next &gt;</button>
+  </nav>
+`;
+
 document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
   <div>
-    <h1 style = 'text-shadow: 2px 2px 2px rgba(0, 0, 0, 0.7);'>${year}</h1>
+    <header class="header">
+      <h1 id="year" style = 'text-shadow: 2px 2px 2px rgba(0, 0, 0, 0.7);'></h1>
+      ${pagination}
+    </header>
     <div class="calendar" id="calender">
     </div>
+    <footer class="footer">
+      ${pagination}
+    </footer>
   </div>
 `;
 
@@ -42,7 +55,11 @@ function setup(calendar: HTMLElement) {
     return element;
   });
 
-  month_containers.forEach((month) => calendar.append(month));
+  calendar.replaceChildren(...month_containers);
+
+  document.getElementById("year")!.innerHTML = year.toString();
+
+  if (year !== now.getFullYear()) return;
 
   const today = document.getElementById(
     get_date_id(now.getMonth(), now.getDate()),
@@ -97,8 +114,11 @@ function setup_selection(calendar: HTMLElement) {
   const popup_duration = 600;
   const hold_duration = 300;
   const hold_tolerance = 10;
+  const popup_border = 2;
+  const scroll_edge = 60;
+  const scroll_speed = 6;
 
-  const dates = Array.from(calendar.querySelectorAll<HTMLElement>(".date"));
+  let dates: HTMLElement[] = [];
 
   const popup = document.createElement("div");
   popup.className = "popup";
@@ -108,8 +128,8 @@ function setup_selection(calendar: HTMLElement) {
   let start = -1;
   let clear_timeout: number | undefined;
   let hold_timeout: number | undefined;
-  let hold_x = 0;
-  let hold_y = 0;
+  let touch_x = 0;
+  let touch_y = 0;
 
   function select(end: number) {
     const first = Math.min(start, end);
@@ -124,9 +144,17 @@ function setup_selection(calendar: HTMLElement) {
   }
 
   function show_popup(date: HTMLElement) {
-    popup.style.left = `${date.offsetLeft + date.offsetWidth / 2}px`;
-    popup.style.top = `${date.offsetTop}px`;
     popup.classList.add("visible");
+
+    // keep the popup on the page while its tail still points at the date
+    const center = date.offsetLeft + date.offsetWidth / 2;
+    const min = popup.offsetWidth / 2 + popup_border;
+    const max = document.documentElement.clientWidth - min;
+    const left = Math.max(min, Math.min(center, max));
+
+    popup.style.left = `${left}px`;
+    popup.style.top = `${date.offsetTop}px`;
+    popup.style.setProperty("--tail-offset", `${center - left}px`);
   }
 
   function clear() {
@@ -161,6 +189,31 @@ function setup_selection(calendar: HTMLElement) {
     clear_timeout = window.setTimeout(clear, popup_duration);
   }
 
+  // scroll while the finger is held near the top or bottom of the screen
+  function auto_scroll() {
+    if (start === -1) return;
+
+    if (popup.classList.contains("visible")) {
+      if (touch_y < scroll_edge) window.scrollBy(0, -scroll_speed);
+      if (touch_y > window.innerHeight - scroll_edge) {
+        window.scrollBy(0, scroll_speed);
+      }
+
+      drag_to(document.elementFromPoint(touch_x, touch_y));
+    }
+
+    window.requestAnimationFrame(auto_scroll);
+  }
+
+  function reset() {
+    window.clearTimeout(clear_timeout);
+    window.clearTimeout(hold_timeout);
+    clear();
+
+    start = -1;
+    dates = Array.from(calendar.querySelectorAll<HTMLElement>(".date"));
+  }
+
   calendar.addEventListener("mousedown", (event) => {
     const index = dates.indexOf(event.target as HTMLElement);
 
@@ -190,9 +243,12 @@ function setup_selection(calendar: HTMLElement) {
 
       if (event.touches.length > 1 || index === -1) return;
 
-      hold_x = event.touches[0].clientX;
-      hold_y = event.touches[0].clientY;
-      hold_timeout = window.setTimeout(() => start_drag(index), hold_duration);
+      touch_x = event.touches[0].clientX;
+      touch_y = event.touches[0].clientY;
+      hold_timeout = window.setTimeout(() => {
+        start_drag(index);
+        auto_scroll();
+      }, hold_duration);
     },
     { passive: true },
   );
@@ -203,13 +259,16 @@ function setup_selection(calendar: HTMLElement) {
       const { clientX, clientY } = event.touches[0];
 
       if (start === -1) {
-        const distance = Math.hypot(clientX - hold_x, clientY - hold_y);
+        const distance = Math.hypot(clientX - touch_x, clientY - touch_y);
 
         if (distance > hold_tolerance) window.clearTimeout(hold_timeout);
         return;
       }
 
       event.preventDefault();
+
+      touch_x = clientX;
+      touch_y = clientY;
 
       // touch events always target the first cell, so look up the current one
       drag_to(document.elementFromPoint(clientX, clientY));
@@ -234,9 +293,35 @@ function setup_selection(calendar: HTMLElement) {
   calendar.addEventListener("contextmenu", (event) => {
     if (start !== -1) event.preventDefault();
   });
+
+  return reset;
+}
+
+function setup_pagination(change_year: (offset: number) => void) {
+  document.querySelectorAll(".previous").forEach((button) => {
+    button.addEventListener("click", () => change_year(-1));
+  });
+
+  document.querySelectorAll(".next").forEach((button) => {
+    button.addEventListener("click", () => change_year(1));
+  });
+
+  // start from the top of the new year when using the bottom buttons
+  document.querySelector(".footer")!.addEventListener("click", (event) => {
+    if (event.target instanceof HTMLButtonElement) window.scrollTo(0, 0);
+  });
 }
 
 const calendar = document.getElementById("calender")!;
 
-setup(calendar);
-setup_selection(calendar);
+const reset_selection = setup_selection(calendar);
+
+function change_year(offset: number) {
+  year += offset;
+
+  setup(calendar);
+  reset_selection();
+}
+
+setup_pagination(change_year);
+change_year(0);

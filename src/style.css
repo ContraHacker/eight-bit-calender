@@ -54,6 +54,45 @@ h2 {
     outline: 1px solid rgba(255, 255, 255, 0.2);
 }
 
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    grid-gap: 1rem;
+}
+
+.footer {
+    margin-top: 1.5rem;
+}
+
+.pagination {
+    display: flex;
+    justify-content: flex-end;
+    grid-gap: 0.5rem;
+}
+
+.pagination button {
+    background-color: var(--green-400);
+    color: inherit;
+    text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.5);
+    padding: 0.75rem;
+    border: none;
+    border-radius: 0;
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.pagination button:focus-visible {
+    outline: 2px solid var(--gold-400);
+}
+
+.pagination button:active {
+    background-color: var(--green-700);
+}
+
 .calendar {
     margin-top: 1rem;
     display: grid;
@@ -93,6 +132,7 @@ h2 {
 
 /* touch screens keep the hover style after a tap, so only apply it to a mouse */
 @media (hover: hover) {
+    .pagination button:hover,
     .date:hover {
         background-color: var(--green-700);
         transform: translateY(-4px) scale(1.05);
@@ -148,7 +188,7 @@ h2 {
     content: "";
     position: absolute;
     top: calc(100% + 2px);
-    left: 50%;
+    left: calc(50% + var(--tail-offset, 0px));
     width: 4px;
     height: 4px;
     margin-left: -2px;
@@ -168,5 +208,45 @@ h2 {
     }
     100% {
         transform: translateY(0);
+    }
+}
+
+@media screen and (max-width: 1160px) {
+    .calendar {
+        grid-template-rows: repeat(6, 1fr);
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media screen and (max-width: 800px) {
+    .calendar {
+        grid-template-rows: none;
+        grid-template-columns: 1fr;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    #app {
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0;
+        padding: 1rem 0.75rem;
+    }
+
+    .pagination {
+        flex-grow: 1;
+        justify-content: space-between;
+    }
+
+    .day,
+    .date {
+        padding: 0.5rem 0;
+        text-align: center;
+    }
+}
+
+@media print {
+    .pagination {
+        display: none;
     }
 }
