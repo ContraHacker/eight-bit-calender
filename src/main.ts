@@ -1,6 +1,8 @@
 import "./style.css";
 
-let year = new Date().getFullYear();
+const now = new Date();
+
+let year = now.getFullYear();
 
 document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
   <div>
@@ -42,10 +44,15 @@ function setup(calendar: HTMLElement) {
 
   month_containers.forEach((month) => calendar.append(month));
 
-  const today_string = new Date().toISOString().split("T")[0];
-  const today = document.getElementById(today_string);
+  const today = document.getElementById(
+    get_date_id(now.getMonth(), now.getDate()),
+  );
 
   today!.classList.add("today");
+}
+
+function get_date_id(month_index: number, day: number) {
+  return `${year}-${(month_index + 1).toString().padStart(2, "0")}-${day.toString().padStart(2, "0")}`;
 }
 
 function generate_month(container: HTMLElement, month_index: number) {
@@ -76,7 +83,7 @@ function generate_month(container: HTMLElement, month_index: number) {
 
     date.className = "date";
     date.innerHTML = x.toString().padStart(2, "0");
-    date.id = `${year}-${(month_index + 1).toString().padStart(2, "0")}-${x.toString().padStart(2, "0")}`;
+    date.id = get_date_id(month_index, x);
 
     month.append(date);
   }
