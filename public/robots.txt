@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://eight-bit-calender.vercel.app/sitemap.xml

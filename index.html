@@ -2,12 +2,55 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>8-Bit Calendar</title>
+    <meta name="theme-color" content="#242424" />
+    <title>8-Bit Calendar - Click and Drag to Count Days</title>
+    <meta
+      name="description"
+      content="A free 8-bit pixel art calendar that shows the whole year at a glance. Click and drag across dates to count the days. Works on mobile and prints cleanly."
+    />
+    <link rel="canonical" href="https://eight-bit-calender.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="8-Bit Calendar" />
+    <meta property="og:title" content="8-Bit Calendar - Click and Drag to Count Days" />
+    <meta
+      property="og:description"
+      content="A free 8-bit pixel art calendar that shows the whole year at a glance. Click and drag across dates to count the days. Works on mobile and prints cleanly."
+    />
+    <meta property="og:url" content="https://eight-bit-calender.vercel.app/" />
+    <meta property="og:image" content="https://eight-bit-calender.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="8-bit calendar with a range of dates highlighted"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "8-Bit Calendar",
+        "alternateName": "8-Bit Calender",
+        "url": "https://eight-bit-calender.vercel.app/",
+        "description": "A free 8-bit pixel art calendar that shows the whole year at a glance. Click and drag across dates to count the days. Works on mobile and prints cleanly.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
+    <section class="about">
+      <h2>8-Bit Calendar</h2>
+      <p>
+        A free pixel art calendar that shows one full year at a time. Click and
+        drag across the dates to count the days, or press and hold first on a
+        touch screen.
+      </p>
+    </section>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,4 +1,7 @@
+import { inject } from "@vercel/analytics";
 import "./style.css";
+
+inject();
 
 const now = new Date();
 
@@ -6,7 +9,7 @@ let year = now.getFullYear();
 
 const pagination = `
   <nav class="pagination">
-    <button class="previous">&lt; Previous</button>
+    <button class="previous">&lt; Prev</button>
     <button class="next">Next &gt;</button>
   </nav>
 `;
@@ -323,5 +326,16 @@ function change_year(offset: number) {
   reset_selection();
 }
 
+function scroll_to_today() {
+  // larger screens fit several months at once
+  if (!window.matchMedia("(max-width: 800px)").matches) return;
+
+  const today = document.querySelector(".today")!;
+
+  today.closest(".month")!.parentElement!.scrollIntoView();
+  today.scrollIntoView({ block: "nearest" });
+}
+
 setup_pagination(change_year);
 change_year(0);
+scroll_to_today();
