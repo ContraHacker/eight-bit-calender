@@ -3,6 +3,10 @@ import "./style.css";
 
 inject();
 
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js");
+}
+
 const now = new Date();
 
 let year = now.getFullYear();
@@ -330,7 +334,9 @@ function scroll_to_today() {
   // larger screens fit several months at once
   if (!window.matchMedia("(max-width: 800px)").matches) return;
 
-  const today = document.querySelector(".today")!;
+  const today = document.querySelector(".today");
+
+  if (!today) return;
 
   today.closest(".month")!.parentElement!.scrollIntoView();
   today.scrollIntoView({ block: "nearest" });
@@ -338,4 +344,20 @@ function scroll_to_today() {
 
 setup_pagination(change_year);
 change_year(0);
+
+// browsers restore the old scroll position on reload, which overrides ours
+window.history.scrollRestoration = "manual";
 scroll_to_today();
+
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) scroll_to_today();
+});
+
+// an installed app can stay open for days, so reload it when the date changes
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+
+  if (new Date().toDateString() !== now.toDateString()) {
+    window.location.reload();
+  }
+});
