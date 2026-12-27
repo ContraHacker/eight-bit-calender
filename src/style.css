@@ -87,13 +87,17 @@ h2 {
     background-color: var(--green-400);
     text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.5);
     padding: 0.25rem 0.5rem;
+    -webkit-user-select: none;
     user-select: none;
 }
 
-.date:hover {
-    background-color: var(--green-700);
-    transform: translateY(-4px) scale(1.05);
-    box-shadow: 0 0 0 1px #2f2f2f;
+/* touch screens keep the hover style after a tap, so only apply it to a mouse */
+@media (hover: hover) {
+    .date:hover {
+        background-color: var(--green-700);
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 0 0 1px #2f2f2f;
+    }
 }
 
 .today {
@@ -101,8 +105,10 @@ h2 {
     animation: pulse 1s 8;
 }
 
-.today:hover {
-    background-color: var(--gold-500);
+@media (hover: hover) {
+    .today:hover {
+        background-color: var(--gold-500);
+    }
 }
 
 .selected {
@@ -121,7 +127,7 @@ h2 {
     transform: translate(-50%, calc(-100% - 14px));
     background-color: #242424;
     text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.5);
-    padding: 0.5rem;
+    padding: 0.5rem 0.25rem;
     font-size: 0.75rem;
     white-space: nowrap;
     pointer-events: none;

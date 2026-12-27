@@ -95,6 +95,8 @@ function generate_month(container: HTMLElement, month_index: number) {
 
 function setup_selection(calendar: HTMLElement) {
   const popup_duration = 600;
+  const hold_duration = 300;
+  const hold_tolerance = 10;
 
   const dates = Array.from(calendar.querySelectorAll<HTMLElement>(".date"));
 
@@ -105,6 +107,9 @@ function setup_selection(calendar: HTMLElement) {
 
   let start = -1;
   let clear_timeout: number | undefined;
+  let hold_timeout: number | undefined;
+  let hold_x = 0;
+  let hold_y = 0;
 
   function select(end: number) {
     const first = Math.min(start, end);
@@ -129,6 +134,26 @@ function setup_selection(calendar: HTMLElement) {
     popup.classList.remove("visible");
   }
 
+  function start_drag(index: number) {
+    window.clearTimeout(clear_timeout);
+    clear();
+
+    start = index;
+    select(index);
+  }
+
+  function drag_to(target: Element | null) {
+    const index = dates.indexOf(target as HTMLElement);
+
+    if (start === -1 || index === -1) return;
+
+    // moving within the first cell is not a drag yet
+    if (index === start && !popup.classList.contains("visible")) return;
+
+    select(index);
+    show_popup(dates[index]);
+  }
+
   function end_drag() {
     if (start === -1) return;
 
@@ -141,30 +166,73 @@ function setup_selection(calendar: HTMLElement) {
 
     if (event.button !== 0 || index === -1) return;
 
-    window.clearTimeout(clear_timeout);
-    clear();
-
-    start = index;
-    select(index);
+    start_drag(index);
   });
 
   calendar.addEventListener("mouseover", (event) => {
     // the button may have been released outside of the window
     if (!(event.buttons & 1)) end_drag();
 
-    const index = dates.indexOf(event.target as HTMLElement);
-
-    if (start === -1 || index === -1) return;
-
-    // moving within the first cell is not a drag yet
-    if (index === start && !popup.classList.contains("visible")) return;
-
-    select(index);
-    show_popup(dates[index]);
+    drag_to(event.target as HTMLElement);
   });
 
   document.addEventListener("mouseup", (event) => {
     if (event.button === 0) end_drag();
+  });
+
+  // on touch screens the drag starts after a short hold, so swiping still scrolls
+  calendar.addEventListener(
+    "touchstart",
+    (event) => {
+      window.clearTimeout(hold_timeout);
+
+      const index = dates.indexOf(event.target as HTMLElement);
+
+      if (event.touches.length > 1 || index === -1) return;
+
+      hold_x = event.touches[0].clientX;
+      hold_y = event.touches[0].clientY;
+      hold_timeout = window.setTimeout(() => start_drag(index), hold_duration);
+    },
+    { passive: true },
+  );
+
+  calendar.addEventListener(
+    "touchmove",
+    (event) => {
+      const { clientX, clientY } = event.touches[0];
+
+      if (start === -1) {
+        const distance = Math.hypot(clientX - hold_x, clientY - hold_y);
+
+        if (distance > hold_tolerance) window.clearTimeout(hold_timeout);
+        return;
+      }
+
+      event.preventDefault();
+
+      // touch events always target the first cell, so look up the current one
+      drag_to(document.elementFromPoint(clientX, clientY));
+    },
+    { passive: false },
+  );
+
+  calendar.addEventListener("touchend", (event) => {
+    window.clearTimeout(hold_timeout);
+
+    // skip the mouse events that browsers emulate after a touch
+    if (start !== -1) event.preventDefault();
+
+    end_drag();
+  });
+
+  calendar.addEventListener("touchcancel", () => {
+    window.clearTimeout(hold_timeout);
+    end_drag();
+  });
+
+  calendar.addEventListener("contextmenu", (event) => {
+    if (start !== -1) event.preventDefault();
   });
 }
 
