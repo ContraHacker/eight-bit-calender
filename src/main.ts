@@ -319,6 +319,59 @@ function setup_pagination(change_year: (offset: number) => void) {
   });
 }
 
+// not part of the built-in types, only Chromium browsers support it
+interface InstallPromptEvent extends Event {
+  prompt(): Promise<unknown>;
+}
+
+function setup_install_banner() {
+  const dismissed_key = "install-dismissed";
+
+  const banner = document.getElementById("banner")!;
+  const install = document.getElementById("install")!;
+
+  let install_prompt: InstallPromptEvent | undefined;
+
+  function show() {
+    if (window.matchMedia("(display-mode: standalone)").matches) return;
+    if (localStorage.getItem(dismissed_key)) return;
+
+    banner.classList.add("visible");
+  }
+
+  function hide() {
+    banner.classList.remove("visible");
+  }
+
+  // browsers only send this while the calendar is not installed
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+
+    install_prompt = event as InstallPromptEvent;
+    show();
+  });
+
+  window.addEventListener("appinstalled", hide);
+
+  install.addEventListener("click", () => {
+    install_prompt?.prompt();
+    hide();
+  });
+
+  document.getElementById("dismiss")!.addEventListener("click", () => {
+    hide();
+    localStorage.setItem(dismissed_key, "true");
+  });
+
+  // iOS has no install prompt, so explain the steps instead
+  if ("standalone" in navigator && !navigator.standalone) {
+    document.getElementById("banner-text")!.innerHTML =
+      "To install, tap Share then Add to Home Screen";
+    install.remove();
+    show();
+  }
+}
+
 const calendar = document.getElementById("calender")!;
 
 const reset_selection = setup_selection(calendar);
@@ -361,3 +414,5 @@ document.addEventListener("visibilitychange", () => {
     window.location.reload();
   }
 });
+
+setup_install_banner();

@@ -55,6 +55,41 @@ h2 {
     outline: 1px solid rgba(255, 255, 255, 0.2);
 }
 
+.banner {
+    display: none;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    grid-gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    background-color: #2f2f2f;
+    color: rgba(255, 255, 255, 0.6);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.625rem;
+}
+
+.banner.visible {
+    display: flex;
+}
+
+/* let a drag reach the dates underneath */
+.banner:has(~ .popup.visible) {
+    pointer-events: none;
+}
+
+.banner button {
+    padding: 0.5rem;
+    font-size: inherit;
+}
+
+#dismiss {
+    background-color: transparent;
+}
+
 .about {
     box-sizing: border-box;
     max-width: 48rem;
@@ -88,10 +123,11 @@ h2 {
 .pagination {
     display: flex;
     justify-content: flex-end;
+    margin-left: auto;
     grid-gap: 0.5rem;
 }
 
-.pagination button {
+button {
     background-color: var(--green-400);
     color: inherit;
     text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.5);
@@ -104,11 +140,11 @@ h2 {
     touch-action: manipulation;
 }
 
-.pagination button:focus-visible {
+button:focus-visible {
     outline: 2px solid var(--gold-400);
 }
 
-.pagination button:active {
+button:active {
     background-color: var(--green-700);
 }
 
@@ -151,7 +187,7 @@ h2 {
 
 /* touch screens keep the hover style after a tap, so only apply it to a mouse */
 @media (hover: hover) {
-    .pagination button:hover,
+    button:hover,
     .date:hover {
         background-color: var(--green-700);
         transform: translateY(-4px) scale(1.05);
@@ -242,6 +278,11 @@ h2 {
         grid-template-rows: none;
         grid-template-columns: 1fr;
     }
+
+    /* leave room for the banner when scrolling to a month */
+    .calendar > div {
+        scroll-margin-top: 4rem;
+    }
 }
 
 @media screen and (max-width: 480px) {
@@ -256,11 +297,6 @@ h2 {
         padding: 2rem 0.75rem;
     }
 
-    .pagination {
-        flex-grow: 1;
-        justify-content: space-between;
-    }
-
     .day,
     .date {
         padding: 0.5rem 0;
@@ -270,6 +306,7 @@ h2 {
 
 @media print {
     .about,
+    .banner,
     .pagination {
         display: none;
     }
