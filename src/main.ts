@@ -86,4 +86,82 @@ function generate_month(container: HTMLElement, month_index: number) {
   return month;
 }
 
-setup(document.getElementById("calender")!);
+function setup_selection(calendar: HTMLElement) {
+  const popup_duration = 600;
+
+  const dates = Array.from(calendar.querySelectorAll<HTMLElement>(".date"));
+
+  const popup = document.createElement("div");
+  popup.className = "popup";
+
+  document.body.append(popup);
+
+  let start = -1;
+  let clear_timeout: number | undefined;
+
+  function select(end: number) {
+    const first = Math.min(start, end);
+    const last = Math.max(start, end);
+
+    dates.forEach((date, i) => {
+      date.classList.toggle("selected", i >= first && i <= last);
+    });
+
+    const num_days = last - first + 1;
+    popup.innerHTML = `${num_days} ${num_days === 1 ? "day" : "days"}`;
+  }
+
+  function show_popup(date: HTMLElement) {
+    popup.style.left = `${date.offsetLeft + date.offsetWidth / 2}px`;
+    popup.style.top = `${date.offsetTop}px`;
+    popup.classList.add("visible");
+  }
+
+  function clear() {
+    dates.forEach((date) => date.classList.remove("selected"));
+    popup.classList.remove("visible");
+  }
+
+  function end_drag() {
+    if (start === -1) return;
+
+    start = -1;
+    clear_timeout = window.setTimeout(clear, popup_duration);
+  }
+
+  calendar.addEventListener("mousedown", (event) => {
+    const index = dates.indexOf(event.target as HTMLElement);
+
+    if (event.button !== 0 || index === -1) return;
+
+    window.clearTimeout(clear_timeout);
+    clear();
+
+    start = index;
+    select(index);
+  });
+
+  calendar.addEventListener("mouseover", (event) => {
+    // the button may have been released outside of the window
+    if (!(event.buttons & 1)) end_drag();
+
+    const index = dates.indexOf(event.target as HTMLElement);
+
+    if (start === -1 || index === -1) return;
+
+    // moving within the first cell is not a drag yet
+    if (index === start && !popup.classList.contains("visible")) return;
+
+    select(index);
+    show_popup(dates[index]);
+  });
+
+  document.addEventListener("mouseup", (event) => {
+    if (event.button === 0) end_drag();
+  });
+}
+
+const calendar = document.getElementById("calender")!;
+
+setup(calendar);
+setup_selection(calendar);
